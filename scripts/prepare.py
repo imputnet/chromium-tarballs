@@ -178,6 +178,25 @@ def prepare(args):
     )
     write_gclient_configuration(checkout, configuration, cache)
     sync_checkout(depot, checkout, environment, chromium_commit)
+
+    sys.path.insert(0, str(checkout / "src/tools/clang/scripts"))
+    from build import (
+        CLANG_REVISION,
+        LLVM_DIR,
+        LLVM_GIT_URL,
+        THIRD_PARTY_DIR,
+        AddCMakeToPath,
+        CheckoutGitRepo,
+    )
+
+    AddCMakeToPath()
+    CheckoutGitRepo('LLVM monorepo', LLVM_GIT_URL, CLANG_REVISION, LLVM_DIR)
+    llvm_commit = (
+        run(["git", "-C", LLVM_DIR, "rev-parse", "HEAD"], capture=True)
+        .decode()
+        .strip()
+    )
+
     run(
         [
             sys.executable,
@@ -208,6 +227,10 @@ def prepare(args):
     inputs["chromium"] = {
         "url": CHROMIUM_URL,
         "commit": chromium_commit,
+    }
+    inputs["revisions"]["src/third_party/llvm"] = {
+        "rev": llvm_commit,
+        "url": LLVM_GIT_URL,
     }
     state = {
         "version": args.version,

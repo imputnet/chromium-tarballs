@@ -43,7 +43,9 @@ POLICY_NAMES = {
 }
 RETAINED_TOOL_DIRECTORIES = {
     "third_party/dawn/tools/golang",
+    "third_party/llvm",
     "third_party/llvm-build",
+    "third_party/llvm-build-tools",
     "third_party/node/linux",
     "third_party/rust-toolchain",
 }
